@@ -1,0 +1,73 @@
+# Production Configuration for MCP Server Starter Template
+# This file contains production-optimized settings
+# Usage: Copy this file to config/default.toml for production deployment
+# Critical settings should be overridden via environment variables for security
+
+[server]
+# Server identification
+name = "rmcp-starter-template"
+version = "0.1.0"
+
+[logging]
+# Production log level - warnings and errors only
+level = "warn"
+
+# Production log file location (use absolute paths in production)
+# Override with MCP_LOGGING_FILE environment variable for your deployment
+file = "/var/log/mcp-server/server.log"
+
+# File-only logging in production (no console output)
+targets = "file"
+
+# Daily rotation for production log management
+rotation = "daily"
+
+[transport]
+# Production transport - HTTP for network access
+default = "http"
+
+# HTTP transport configuration (production default)
+[transport.http]
+# Bind to all interfaces for external access
+host = "0.0.0.0"
+
+# Standard HTTP port for production (override as needed)
+port = 3000
+
+# Higher connection limit for production workloads
+max_connections = 1000
+
+# Shorter timeout for production reliability
+timeout_secs = 30
+
+# Stdio transport configuration (fallback option)
+[transport.stdio]
+# Larger buffer for production throughput
+buffer_size = 16384
+
+# Production-specific notes:
+# - Warn level logging reduces disk I/O and focuses on important events
+# - File-only logging avoids console output in production environments
+# - Daily rotation balances log management with disk usage
+# - HTTP transport enables network access for production deployments
+# - Higher connection limits support multiple clients
+# - Shorter timeouts prevent hanging connections
+# - Ensure log directory exists: mkdir -p /var/log/mcp-server
+# - Set appropriate permissions: chown <user>:<group> /var/log/mcp-server
+#
+# SECURITY: Override sensitive settings via environment variables:
+# - MCP_SERVER_NAME: Set to your deployment identifier
+# - MCP_LOGGING_FILE: Use appropriate log directory for your system
+# - MCP_TRANSPORT_HTTP_PORT: Change default port if needed
+# - MCP_TRANSPORT_HTTP_HOST: Consider security implications of 0.0.0.0
+#
+# PERFORMANCE: Consider these environment variables for tuning:
+# - MCP_TRANSPORT_HTTP_MAX_CONNECTIONS: Adjust based on expected load
+# - MCP_TRANSPORT_HTTP_TIMEOUT_SECS: Balance responsiveness vs. reliability
+# - MCP_TRANSPORT_STDIO_BUFFER_SIZE: Optimize for your throughput needs
+#
+# DEPLOYMENT: Common production environment variables:
+# export MCP_LOGGING_LEVEL="info"  # More verbose than warn if needed
+# export MCP_LOGGING_FILE="/app/logs/mcp-server.log"
+# export MCP_TRANSPORT_HTTP_PORT="8080"  # Non-privileged port
+# export MCP_TRANSPORT_HTTP_HOST="127.0.0.1"  # Localhost-only for security

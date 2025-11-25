@@ -1,0 +1,345 @@
+# {{ crate_name }}
+
+[![Rust 2024](https://img.shields.io/badge/rust-2024-orange.svg)](https://doc.rust-lang.org/edition-guide/rust-2024/)
+[![License: {{ license }}](https://img.shields.io/badge/license-{{ license | replace: " ", "%20" }}-blue.svg)](LICENSE-MIT)
+
+{{ project_description }}. This template provides a complete foundation with working examples, production logging, and flexible configuration.
+
+## ✨ Features
+
+- **🚀 Production Ready**: Complete implementation with comprehensive error handling and logging
+- **🔧 Flexible Configuration**: TOML files + environment variables + CLI arguments (figment-based)
+- **📝 Structured Logging**: Production logging{% if enable_file_logging %} with file rotation{% endif %} and multiple outputs (tracing ecosystem)
+- **🌐 Multiple Transports**:
+  - **stdio** transport for child process communication
+  {% if enable_http_transport %}- **HTTP/SSE** transport for network communication with graceful shutdown{% endif %}
+- **🛠️ Complete MCP Support**:
+  - **Tools**: Callable functions with parameters and structured responses
+  {% if enable_resources %}- **Resources**: Read-only data access for server metadata{% endif %}
+  {% if enable_prompts %}- **Prompts**: User-controlled templates for AI assistant interactions{% endif %}
+{% if enable_echo_tool or enable_calculator_tool or enable_counter_tools %}
+- **📊 Example Implementations**:
+  {% if enable_echo_tool %}- Echo tool (simple string input/output){% endif %}
+  {% if enable_calculator_tool %}- Calculator tool (structured parameters with JSON result){% endif %}
+  {% if enable_counter_tools %}- Stateful counter tool (demonstrates shared state with `Arc<Mutex<T>>`){% endif %}
+{% endif %}
+- **🏗️ Modular Architecture**: Library + binary pattern for easy extension and testing
+{% if enable_tests %}- **🧪 Comprehensive Testing**: Unit tests and integration tests for both transports{% endif %}
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- **Rust 1.85+** (Rust 2024 edition)
+- cargo
+
+### Using this Template
+
+The recommended way to use this template is with [cargo-generate](https://github.com/cargo-generate/cargo-generate):
+
+```bash
+# Install cargo-generate if you don't have it
+cargo install cargo-generate
+
+# Generate your project from this template
+cargo generate --git {{ repository_url }}
+```
+
+### Manual Installation
+
+```bash
+# Clone the template
+git clone {{ repository_url }}.git
+cd {{ crate_name }}
+
+# Build the project
+cargo build --release
+
+# Run with stdio transport (default)
+cargo run -- serve
+
+# Run with explicit transport selection
+cargo run -- serve --transport stdio
+{% if enable_http_transport %}
+cargo run -- serve --transport http
+{% endif %}
+```
+
+## 🧪 MCP Tool Examples
+
+{% if enable_echo_tool %}
+### Echo Tool
+```bash
+# Call the echo tool via MCP protocol
+# Input: {"message": "Hello, World!"}
+# Output: "Echo: Hello, World!"
+```
+{% endif %}
+
+{% if enable_calculator_tool %}
+### Calculator Tool
+```bash
+# Call the calculator tool via MCP protocol
+# Input: {"a": 5, "b": 3, "operation": "add"}
+# Output: {"result": 8, "operation": "add", "operands": [5, 3]}
+```
+{% endif %}
+
+{% if enable_counter_tools %}
+### Counter Tools
+```bash
+# Get current counter value
+# Output: "Current counter value: 0"
+
+# Increment counter
+# Input: {"amount": 1} (or empty for default of 1)
+# Output: "Counter incremented by 1. New value: 1"
+
+# Reset counter to zero
+# Output: "Counter reset to 0"
+```
+{% endif %}
+
+{% if enable_resources %}
+## 📋 MCP Resources
+
+### Server Info Resource
+Access server metadata via MCP protocol:
+
+- **URI**: `server://info`
+- **Returns**: JSON with server name, version, uptime, transport, and capabilities
+
+```json
+{
+  "name": "{{ crate_name }}",
+  "version": "0.1.0",
+  "uptime_seconds": 3600,
+  "transport": "{{ default_transport }}",
+  "capabilities": ["tools"{% if enable_resources %}, "resources"{% endif %}{% if enable_prompts %}, "prompts"{% endif %}]
+}
+```
+{% endif %}
+
+{% if enable_prompts %}
+## 💬 MCP Prompts
+
+### Code Review Prompt
+Generate code review prompts for different programming languages:
+
+```bash
+# Request a code review prompt
+# Input: {"language": "rust", "code": "fn main() { println!(\"Hello\"); }"}
+# Output: Structured prompt message for code review
+```
+{% endif %}
+
+## ⚙️ Configuration
+
+The server uses a hierarchical configuration system:
+
+1. **TOML Configuration Files**: `config/default.toml`
+2. **Environment Variables**: Prefixed with `MCP_`
+3. **CLI Arguments**: Highest priority
+
+### Environment Variable Overrides
+
+```bash
+# Override log level
+export MCP_LOGGING_LEVEL=debug
+
+# Override HTTP port (if HTTP transport enabled)
+{% if enable_http_transport %}
+export MCP_TRANSPORT_HTTP_PORT=8080
+{% endif %}
+
+# Override server name
+export MCP_SERVER_NAME=my-custom-server
+
+# Run with overrides
+cargo run -- serve
+```
+
+{% if enable_file_logging %}
+### File Logging
+
+Logs are written to `logs/{{ crate_name }}.log` with daily rotation. Log levels:
+- `trace` - Most detailed logging
+- `debug` - Debug information
+- `info` - General information (default)
+- `warn` - Warning messages
+- `error` - Error messages only
+{% else %}
+### Console Logging
+
+Logs are output to console with the configured level (default: {{ log_level }}).
+{% endif %}
+
+## 🏗️ Project Structure
+
+```
+{{ crate_name }}/
+├── src/
+│   ├── main.rs              # CLI entry point and server startup
+│   ├── lib.rs               # Library interface
+│   ├── prelude.rs           # Common imports and re-exports
+│   ├── cli.rs               # CLI argument parsing
+│   ├── config/              # Configuration management
+│   │   ├── mod.rs
+│   │   └── tests.rs         # Configuration tests
+│   ├── error.rs             # Error types and handling
+│   ├── logging/             # Logging setup and utilities
+│   │   ├── mod.rs
+│   │   └── tests.rs         # Logging tests
+│   ├── service/             # MCP service implementation
+│   │   ├── mod.rs           # Main service logic
+│   │   ├── tools.rs         # Tool data structures{% if enable_tests %}
+│   │   ├── tests.rs         # Service tests{% endif %}
+│   │   ├── resources.rs     # Resource data structures
+│   │   └── prompts.rs       # Prompt data structures
+│   └── transport/           # Transport layer abstraction
+│       ├── mod.rs           # Transport factory and types
+│       ├── stdio.rs         # Stdio transport implementation
+{% if enable_http_transport %}
+│       └── http.rs          # HTTP transport implementation
+{% endif %}
+├── config/                  # Configuration files
+│   ├── default.toml         # Default configuration
+│   ├── dev.toml             # Development overrides
+│   └── prod.toml            # Production overrides
+├── examples/                # Usage examples
+{% if enable_examples %}
+│   ├── simple_server.rs     # Basic server example
+│   ├── custom_tool/         # Custom tool implementation example
+│   └── stateful_server/     # Stateful server example
+{% endif %}
+├── .cargo/                  # Cargo configuration
+├── CLAUDE.md               # Development guidelines
+└── README.md               # This file
+```
+
+## 🔧 Development
+
+### Build Commands
+
+```bash
+# Development build
+cargo build
+
+# Production build
+cargo build --release
+
+# Run tests
+cargo test
+
+# Format code
+cargo fmt
+
+# Lint code
+cargo clippy -- -D warnings
+
+# Generate documentation
+cargo doc --open
+
+# Run with logging
+RUST_LOG=debug cargo run -- serve
+```
+
+{% if enable_http_transport %}
+### HTTP Transport Testing
+
+```bash
+# Start HTTP server
+cargo run -- serve --transport http
+
+# Test with curl in another terminal
+curl -X POST http://{{ http_host }}:{{ http_port }}/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
+```
+{% endif %}
+
+{% if enable_examples %}
+### Running Examples
+
+```bash
+# Simple server example
+cargo run --example simple_server
+
+# Custom tool example
+cargo run --example custom_tool
+
+# Stateful server example
+cargo run --example stateful_server
+```
+{% endif %}
+
+## 🚢 Deployment
+
+### Claude Desktop Integration
+
+Add this server to your Claude Desktop configuration:
+
+```json
+{
+  "mcpServers": {
+    "{{ crate_name }}": {
+      "command": "path/to/{{ binary_name }}",
+      "args": ["serve", "--transport", "stdio"]
+    }
+  }
+}
+```
+
+### Docker Deployment
+
+```dockerfile
+FROM rust:1.85 as builder
+WORKDIR /app
+COPY . .
+RUN cargo build --release
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /app/target/release/{{ binary_name }} /usr/local/bin/
+COPY --from=builder /app/config /usr/local/etc/{{ crate_name }}/
+EXPOSE {% if enable_http_transport %}{{ http_port }}{% endif %}
+CMD ["{{ binary_name }}", "serve"{% if enable_http_transport %}, "--transport", "http"{% endif %}]
+```
+
+## 📚 Documentation
+
+- **API Documentation**: Run `cargo doc --open` for comprehensive API docs
+- **Development Guide**: See `CLAUDE.md` for development guidelines
+{% if enable_examples %}
+- **Examples**: Check the `examples/` directory for implementation patterns
+{% endif %}
+
+## 🤝 Contributing
+
+1. Fork this repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the {{ license }} license. See the [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE) files for details.
+
+## 🙏 Acknowledgments
+
+- Built with the official [rmcp Rust SDK](https://github.com/modelcontextprotocol/rust-sdk)
+- Inspired by the [Model Context Protocol](https://modelcontextprotocol.io/) specification
+- Follows Rust 2024 edition best practices
+
+## 📞 Support
+
+If you encounter any issues or have questions:
+
+1. Check the [documentation](#-documentation)
+2. Search [existing issues](https://github.com/furbyhaxx/mcp-server-rs-template/issues)
+3. Create a [new issue](https://github.com/furbyhaxx/mcp-server-rs-template/issues/new)
+
+---
+
+**Happy coding! 🦀**

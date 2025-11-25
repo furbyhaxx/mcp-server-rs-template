@@ -1,0 +1,60 @@
+# Development Configuration for MCP Server Starter Template
+# This file contains development-optimized settings
+# Usage: Copy this file to config/default.toml for development use
+# Override any setting via environment variables (MCP_*) if needed
+
+[server]
+# Server identification
+name = "rmcp-starter-template-dev"
+version = "0.1.0"
+
+[logging]
+# Development log level - verbose output for debugging
+level = "debug"
+
+# Log file path (relative to project root)
+# Note: The logs/ directory will be created automatically if it doesn't exist
+file = "logs/dev-mcp-server.log"
+
+# Show logs in console during development
+targets = "console+file"
+
+# Rotate logs frequently during development
+rotation = "hourly"
+
+[transport]
+# Default transport for development - stdio is easier for debugging
+default = "stdio"
+
+# HTTP transport configuration (for development testing)
+[transport.http]
+# Allow connections from any interface for development tools
+host = "0.0.0.0"
+
+# Use different port to avoid conflicts with production
+port = 3001
+
+# Fewer connections needed for development
+max_connections = 10
+
+# Longer timeout for debugging
+timeout_secs = 60
+
+# Stdio transport configuration (development default)
+[transport.stdio]
+# Smaller buffer for immediate feedback during development
+buffer_size = 4096
+
+# Development-specific notes:
+# - Debug logging provides detailed execution traces
+# - Console+file output shows logs in terminal and saves to file
+# - Hourly rotation prevents large log files during long development sessions
+# - Port 3001 avoids conflicts with potential production services on port 3000
+# - Longer HTTP timeout allows for debugging with breakpoints
+#
+# Environment variables that override these settings:
+# MCP_SERVER_NAME, MCP_SERVER_VERSION
+# MCP_LOGGING_LEVEL, MCP_LOGGING_FILE, MCP_LOGGING_TARGETS, MCP_LOGGING_ROTATION
+# MCP_TRANSPORT_DEFAULT, MCP_TRANSPORT_HTTP_PORT, MCP_TRANSPORT_HTTP_HOST
+# MCP_TRANSPORT_HTTP_MAX_CONNECTIONS, MCP_TRANSPORT_HTTP_TIMEOUT_SECS
+# MCP_TRANSPORT_STDIO_BUFFER_SIZE

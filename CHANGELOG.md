@@ -1,0 +1,194 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2025-11-25
+
+### Added
+- Complete MCP Server Starter Template implementation
+- Production-ready Rust MCP server with stdio and HTTP transports
+- Hierarchical configuration system (TOML → Environment → CLI)
+- Structured logging with file rotation and multiple output targets
+- Comprehensive error handling with thiserror 2.0
+- Example MCP tools: echo, calculator, stateful counter
+- MCP resources: server information metadata
+- MCP prompts: code review prompt with arguments
+- Transport abstraction with factory pattern
+- Complete example implementations:
+  - simple_server.rs: Minimal working example
+  - custom_tool.rs: Advanced validation patterns
+  - stateful_server.rs: Concurrent access patterns
+- Comprehensive test suite (174 tests)
+- Full documentation and usage examples
+- Rust 2024 edition compliance
+
+### Features
+- **Transport Support**: Stdio and HTTP (Streamable HTTP) transports
+- **Configuration**: Layered configuration with sensible defaults
+- **Logging**: Non-blocking file appender with rotation
+- **Testing**: Unit tests and integration tests for both transports
+- **Examples**: Self-contained, production-ready examples
+- **Documentation**: Comprehensive README and inline documentation
+
+### Quality Assurance
+- All source files under 600 lines
+- No .unwrap() or .expect() in library code
+- Clean cargo clippy run (no warnings)
+- Comprehensive test coverage
+- Fresh clone verification
+- Rust 2024 edition compliance
+- Plan for MCP server starter template implementation
+- Dependency research guides for all major dependencies
+- .gitignore file following Rust best practices
+- Cargo.toml with library + binary configuration
+- Directory structure for modular architecture
+- Core dependencies: rmcp 0.8.5 (official Model Context Protocol rust-sdk) with server and macros features
+- CLI dependencies: clap 4.5.53 with derive feature
+- Configuration: figment 0.10.19 with toml and env features
+- Async runtime: tokio 1.48.0 with full feature set
+- Logging: tracing 0.1.41, tracing-subscriber 0.3.20 (env-filter, fmt, json), tracing-appender 0.2.3
+- Error handling: thiserror 2.0.17
+- Serialization: serde 1.0.228 with derive, serde_json 1.0.145
+- Error handling foundation with `TemplateError` enum (src/error.rs)
+- Five error variants: Config, Logging, Io, Transport, Service
+- Automatic error conversion via `From` impl for figment::Error (boxed) and std::io::Error
+- `Result<T>` type alias for convenient error handling
+- Comprehensive error documentation and 6 unit tests
+- Error module exported from lib.rs for library consumers
+- Configuration module with hierarchical config loading (src/config/mod.rs)
+- Config struct with ServerConfig, LoggingConfig, TransportConfig sub-structs
+- HttpConfig and StdioConfig for transport-specific settings
+- Config::load() method using figment for TOML + environment variable loading
+- Environment variable support with MCP_ prefix (e.g., MCP_LOGGING_LEVEL)
+- Nested environment variable mapping (MCP_TRANSPORT_HTTP_PORT → config.transport.http.port)
+- Default implementations for all configuration structs
+- 13 comprehensive unit tests covering config loading and env var overrides
+- Comprehensive module and API documentation with usage examples
+- Config module exported from lib.rs with examples
+- Logging module with production-ready initialization (src/logging/mod.rs)
+- init_logging(config: &LoggingConfig) -> Result<WorkerGuard> function
+- RollingFileAppender with configurable rotation (daily, hourly, minutely, never)
+- NonBlocking writer pattern to prevent I/O latency
+- WorkerGuard returned to caller for graceful log flushing on shutdown
+- Multi-target logging support: console, file, or console+file
+- Console layer with pretty formatting and colors
+- File layer with compact formatting without ANSI codes
+- EnvFilter for log level control with RUST_LOG env var precedence
+- Automatic log directory creation
+- Helper functions: parse_rotation, parse_log_level, parse_log_path
+- Three initialization functions: init_console_only, init_file_only, init_console_and_file
+- 9 unit tests covering rotation parsing, log level parsing, path parsing
+- Comprehensive module documentation with 4 doctest examples
+- Logging module exported from lib.rs with usage examples
+- Main binary (src/main.rs) updated to initialize logging
+- Config loading in main() before logging initialization
+- WorkerGuard stored in named variable (_guard) to ensure log flushing
+- Structured logging example with info! macro in main()
+- Example demonstrates event tracking with structured fields
+- CLI module with command-line argument parsing (src/cli.rs)
+- Cli struct with clap Parser derive and package metadata from Cargo.toml
+- Commands enum with Serve subcommand support
+- ServeArgs struct with transport field (short -T, long --transport)
+- Transport enum with Stdio and Http variants using ValueEnum
+- Transport::as_str() helper method for config string conversion
+- Display trait implementation for Transport enum
+- Default transport value set to Stdio
+- 5 unit tests covering CLI configuration and Transport behavior
+- Comprehensive module documentation with usage examples
+- CLI module exported from lib.rs with documentation section
+- Fixed pre-existing rustdoc warning in config module (TemplateError::Config link)
+- CLI integration in main.rs with argument parsing via Cli::parse()
+- Configuration override system respecting hierarchy: TOML → Environment → CLI
+- ServeArgs.transport changed to Option<Transport> for proper precedence handling
+- Conditional config override: only applies when --transport explicitly provided by user
+- Transport field added to structured startup logging (transport = %config.transport.default)
+- Updated CLI documentation to clarify configuration precedence behavior
+- Verified configuration hierarchy: MCP_TRANSPORT_DEFAULT env var correctly overrides TOML defaults
+- Verified CLI override: --transport flag correctly overrides both TOML and environment variables
+- Transport module structure created (src/transport/mod.rs) with comprehensive documentation
+- Transport module exported from lib.rs for external library access
+- Created stdio.rs placeholder with planned API documentation (implementation in Milestone 4.2)
+- Created http.rs placeholder with planned API documentation (implementation in Milestone 4.3)
+- Re-exported stdio and http submodules from transport/mod.rs
+- Re-exported Transport enum from cli module for convenient access path
+- Module documentation includes overview, transport types, selection mechanisms, and examples
+- Correct MCP specification terminology: "Streamable HTTP" (not deprecated "HTTP+SSE")
+- Implementation status tracking in documentation (Milestone 4.1 complete, 4.2 and 4.3 pending)
+- Architecture documentation explains Transport enum location rationale (clap ValueEnum in cli.rs)
+- Transport factory function `create_transport()` with proper async future handling
+- Match statement for Transport enum variants (Stdio, Http) returning appropriate futures
+- Placeholder serve functions in stdio.rs and http.rs with clear milestone references
+- Comprehensive unit tests covering all transport types and error scenarios
+- Return type `Pin<Box<dyn Future<Output = Result<()>> + Send>>` for type safety
+- Fixed doctest documentation to avoid external dependency issues
+- **CRITICAL MIGRATION**: Complete migration from wrong rmcp crate (4t145/rmcp v0.9.0) to official Model Context Protocol rust-sdk (modelcontextprotocol/rust-sdk v0.8.5)
+- Working stdio transport implementation using official rust-sdk `(stdin(), stdout())` transport pattern
+- TemplateService with proper ServerHandler trait implementation and #[tool] macro support
+- Error handling integration between TemplateError and rmcp error types
+- Updated dependency guide to reflect correct rust-sdk usage patterns and API differences
+- Clean compilation with no warnings after migration
+- **MCP Resources Support** (Milestone 5.3):
+  - Created src/service/resources.rs with ServerInfoData struct and URI constants
+  - `server://info` resource exposing server metadata (name, version, uptime, transport, capabilities)
+  - ServerHandler::list_resources() implementation returning resource metadata
+  - ServerHandler::read_resource() implementation returning JSON server info
+  - ServerCapabilities now enables both tools and resources
+  - TemplateService.with_transport() constructor for specifying transport type
+  - TemplateService.uptime_seconds() and transport() accessor methods
+  - Resources module exported from lib.rs for external library users
+  - Tests extracted to separate src/service/tests.rs to keep service.rs under 600 lines
+  - 6 new resource-related unit tests (49 total tests passing)
+- **MCP Prompts Support** (Milestone 5.4):
+  - Created src/service/prompts.rs with prompt name constants and CodeReviewArgs struct
+  - `code_review` prompt with language and code arguments for AI-assisted code review
+  - ServerHandler::list_prompts() implementation returning prompt metadata with arguments
+  - ServerHandler::get_prompt() implementation returning formatted PromptMessage
+  - ServerCapabilities now enables tools, resources, and prompts
+  - Comprehensive argument validation with clear error messages
+  - server://info resource now reports "prompts" in capabilities
+  - 6 new prompt-related unit tests (55 total tests passing)
+- **Config Error Handling Tests** (Task 7.1.1.3):
+  - Added test_invalid_port_type_via_figment to verify error handling for invalid port type
+  - Added test_invalid_toml_syntax to verify error handling for malformed TOML syntax
+  - Added test_config_loads_with_defaults_when_no_toml to verify fallback to defaults
+  - Added test_invalid_port_out_of_range to verify error handling for port > u16::MAX
+  - Added test_invalid_max_connections_type to verify error handling for invalid max_connections
+  - Added test_invalid_timeout_type to verify error handling for invalid timeout_secs
+  - Added test_invalid_buffer_size_type to verify error handling for invalid buffer_size
+  - Added test_figment_error_converts_to_template_error to verify error type wrapping
+  - Extracted config tests to separate src/config/tests.rs file (keeping mod.rs under 600 lines)
+  - Refactored tests to use Figment Data provider instead of env vars for test isolation
+  - 8 new config error handling tests (63 total unit tests passing)
+- **Error Type Tests** (Task 7.1.2):
+  - Added `#[source]` attribute to Config variant for proper error source chaining
+  - Step 7.1.2.1: Display formatting tests
+    - test_config_error_display: Verifies Config variant displays "configuration error"
+    - test_io_error_display: Verifies Io variant displays "I/O error"
+    - test_error_messages_with_empty_strings: Validates empty message handling
+  - Step 7.1.2.2: Source chaining tests
+    - test_config_error_has_source: Verifies Config has figment::Error as source
+    - test_io_error_has_source: Verifies Io has std::io::Error as source
+    - test_logging_error_no_source: Verifies Logging returns None for source()
+    - test_transport_error_no_source: Verifies Transport returns None for source()
+    - test_service_error_no_source: Verifies Service returns None for source()
+  - Step 7.1.2.3: From conversion tests
+    - test_io_error_preserves_error_kind: Tests various ErrorKind values preserved
+    - test_figment_error_preserves_message: Tests figment message preserved through conversion
+    - test_conversion_does_not_lose_debug_info: Verifies Debug trait output preserved
+  - 11 new error type tests (74 total unit tests passing)
+  - Milestone 7.1 (Unit Tests) completed
+- **HTTP Transport Implementation** (Milestone 4.3):
+  - Full HTTP/SSE transport using rmcp's SseServer (`src/transport/http.rs`)
+  - Added `transport-sse-server` feature to rmcp dependency
+  - Added `tokio-util` dependency for CancellationToken
+  - SSE endpoints: `/sse` for server messages, `/message` for client messages
+  - SseServerConfig with bind address, SSE/POST paths, keep-alive
+  - Graceful shutdown via CancellationToken and signal handling
+  - Configurable via `config.transport.http.host` and `config.transport.http.port`
+  - Error handling for address parsing and server binding failures
+  - Structured logging for server lifecycle events
+  - 3 new unit tests for HTTP transport (77 total unit tests passing)
+  - Updated transport factory test to handle working HTTP transport

@@ -1,0 +1,67 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat | jq > .claude/hook-inputs/SessionStart.json"
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/templates/SessionStart-Hook-Template.py"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/templates/UserPromptSubmit-Hook-Template.py"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/templates/PreToolUse-Hook-Template.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/furbyhaxx/.claude/hooks/rust/cargo-wrapper.sh test --lib",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "/home/furbyhaxx/.claude/hooks/rust/cargo-wrapper.sh test --doc",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "/home/furbyhaxx/.claude/hooks/rust/cargo-wrapper.sh clippy --all-targets --all-features",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "/home/furbyhaxx/.claude/hooks/rust/cargo-wrapper.sh check --all-targets --all-features",
+            "timeout": 300
+          }
+
+        ]
+      }
+    ]
+  }
+}

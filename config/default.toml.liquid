@@ -1,0 +1,64 @@
+# Default Configuration for {{ crate_name }}
+# This file contains sensible defaults for development
+# Override via environment variables (MCP_*) or CLI arguments
+
+[server]
+# Server identification
+name = "{{ server_name }}"
+version = "0.1.0"
+
+[logging]
+# Log level: trace, debug, info, warn, error
+level = "{{ log_level }}"
+
+{% if enable_file_logging %}
+# Log file path (relative to project root or absolute path)
+file = "logs/{{ crate_name }}.log"
+
+# Log targets: "console", "file", or "console+file"
+targets = "console+file"
+
+# Log rotation (daily, hourly, minutely, never)
+rotation = "daily"
+{% else %}
+# Log targets: "console" only (file logging disabled)
+targets = "console"
+{% endif %}
+
+[transport]
+# Default transport: "stdio" or "http"
+default = "{{ default_transport }}"
+
+{% if enable_http_transport %}
+# HTTP transport configuration (used when transport = "http")
+[transport.http]
+# Host to bind to (0.0.0.0 for all interfaces, 127.0.0.1 for localhost only)
+host = "{{ http_host }}"
+
+# Port to listen on
+port = {{ http_port }}
+
+# Maximum concurrent connections
+max_connections = 100
+
+# Request timeout in seconds
+timeout_secs = 30
+{% endif %}
+
+# Stdio transport configuration (used when transport = "stdio")
+[transport.stdio]
+# Buffer size for stdio operations (in bytes)
+buffer_size = 8192
+
+{% if enable_file_logging %}
+# Example: Development profile (create config/dev.toml)
+# [logging]
+# level = "debug"
+# targets = "console"
+
+# Example: Production profile (create config/prod.toml)
+# [logging]
+# level = "warn"
+# targets = "file"
+# file = "/var/log/{{ crate_name }}/server.log"
+{% endif %}

@@ -1,0 +1,341 @@
+# cargo-generate template configuration for Rust MCP Server Template
+# Version requirement ensures compatibility with features used
+cargo_generate_version = ">=0.23.0"
+
+# Template basic information
+name = "Rust MCP Server Template"
+description = "A production-ready Rust MCP (Model Context Protocol) server starter template using the official rmcp SDK"
+
+# Template author and repository
+authors = ["furbyhaxx"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/furbyhaxx/mcp-server-rs-template"
+homepage = "https://github.com/furbyhaxx/mcp-server-rs-template"
+
+# Template icon for UI display
+icon = "https://www.rust-lang.org/static/images/rust-logo-256x256.png"
+
+# Template variables that users can customize during generation
+[placeholders]
+
+# Project metadata variables
+[placeholders.project_name]
+prompt = "Project name (will be converted to valid crate name)"
+type = "string"
+default = "my-mcp-server"
+regex = "^[a-zA-Z][a-zA-Z0-9_-]*$"
+
+[placeholders.crate_name]
+prompt = "Crate name (Rust package identifier)"
+type = "string"
+default = "{{ project_name | kebab_case }}"
+regex = "^[a-z][a-z0-9_-]*$"
+
+[placeholders.project_description]
+prompt = "Project description"
+type = "string"
+default = "A custom MCP server built with the Rust rmcp SDK"
+
+[placeholders.author_name]
+prompt = "Author name"
+type = "string"
+default = "Your Name"
+
+[placeholders.author_email]
+prompt = "Author email"
+type = "string"
+default = "you@example.com"
+
+[placeholders.repository_url]
+prompt = "Repository URL"
+type = "string"
+default = "https://github.com/yourusername/{{ crate_name }}"
+
+[placeholders.binary_name]
+prompt = "Binary name (executable file name)"
+type = "string"
+default = "mcp-server"
+regex = "^[a-zA-Z][a-zA-Z0-9_-]*$"
+
+# Transport configuration options
+[placeholders.default_transport]
+prompt = "Default transport mechanism"
+type = "string"
+choices = ["stdio", "http"]
+default = "stdio"
+
+[placeholders.enable_http_transport]
+prompt = "Enable HTTP transport support?"
+type = "bool"
+default = true
+
+[placeholders.http_port]
+prompt = "HTTP port (if HTTP transport enabled)"
+type = "string"
+default = "3000"
+
+[placeholders.http_host]
+prompt = "HTTP host (if HTTP transport enabled)"
+type = "string"
+default = "0.0.0.0"
+
+# MCP server configuration
+[placeholders.server_name]
+prompt = "Server name for MCP protocol identification"
+type = "string"
+default = "{{ project_name }}"
+
+[placeholders.server_instructions]
+prompt = "Server instructions for MCP clients"
+type = "string"
+default = "A production-ready Rust MCP server"
+
+# Tool configuration options
+[placeholders.enable_echo_tool]
+prompt = "Include echo tool example?"
+type = "bool"
+default = true
+
+[placeholders.enable_calculator_tool]
+prompt = "Include calculator tool example?"
+type = "bool"
+default = true
+
+[placeholders.enable_counter_tools]
+prompt = "Include counter/state management tools?"
+type = "bool"
+default = true
+
+[placeholders.enable_custom_tools]
+prompt = "Include framework for custom tools?"
+type = "bool"
+default = true
+
+# Logging and development options
+[placeholders.log_level]
+prompt = "Default log level"
+type = "string"
+choices = ["trace", "debug", "info", "warn", "error"]
+default = "info"
+
+[placeholders.enable_file_logging]
+prompt = "Enable file logging?"
+type = "bool"
+default = true
+
+[placeholders.enable_examples]
+prompt = "Include example implementations?"
+type = "bool"
+default = true
+
+[placeholders.enable_tests]
+prompt = "Include comprehensive test suite?"
+type = "bool"
+default = true
+
+# Advanced configuration options
+[placeholders.enable_metrics]
+prompt = "Enable server metrics collection?"
+type = "bool"
+default = false
+
+[placeholders.enable_resources]
+prompt = "Enable MCP resources?"
+type = "bool"
+default = true
+
+[placeholders.enable_prompts]
+prompt = "Enable MCP prompts?"
+type = "bool"
+default = true
+
+# License configuration
+[placeholders.license]
+prompt = "Project license"
+type = "string"
+choices = ["MIT", "Apache-2.0", "MIT OR Apache-2.0", "BSD-3-Clause", "GPL-3.0"]
+default = "MIT OR Apache-2.0"
+
+# Conditional sections based on user choices
+[conditional]
+
+# Only include HTTP transport configuration if enabled
+[conditional.'enable_http_transport']
+paths = [
+    "src/transport/http.rs",
+    "config/http.toml"
+]
+ignore_paths = []
+
+# Only include examples if enabled
+[conditional.'enable_examples']
+paths = [
+    "examples/simple_server.rs",
+    "examples/custom_tool",
+    "examples/stateful_server"
+]
+ignore_paths = []
+
+# Only include tests if enabled
+[conditional.'enable_tests']
+paths = [
+    "src/service/tests.rs",
+    "src/config/tests.rs",
+    "src/error.rs",
+    "src/logging/tests.rs"
+]
+ignore_paths = []
+
+# Template hooks for post-generation processing
+[hooks]
+
+# Pre-generation hook - runs before files are created
+[hooks.pre]
+path = ".cargo-generate/hooks/pre.rhai"
+
+# Post-generation hook - runs after files are created
+[hooks.post]
+path = ".cargo-generate/hooks/post.rhai"
+
+# File inclusion/exclusion patterns
+[template]
+
+# Include these files in generated projects
+include = [
+    "src/**/*",
+    "config/**/*",
+    "examples/**/*",
+    "Cargo.toml.liquid",
+    "README.md.liquid",
+    "CHANGELOG.md",
+    "LICENSE*",
+    ".gitignore",
+    "CLAUDE.md",
+    ".cargo/**/*"
+]
+
+# Exclude these template-specific files from generated projects
+exclude = [
+    ".cargo-generate/**/*",
+    "PLAN*.md",
+    ".agent/**/*",
+    ".git",
+    "target/**/*",
+    "Cargo.lock",
+    "tests/**/*"
+]
+
+# Skip substitution on these files to avoid template variable conflicts
+skip_substitution = [
+    "tests/**/*",
+    "**/target/**/*"
+]
+
+# Substitution patterns for template variables
+[template.substitutions]
+
+# Project-wide substitutions
+"rmcp-starter-template" = "{{ crate_name }}"
+"RMCP_STARTER_TEMPLATE" = "{{ crate_name | snake_case | upper_case }}"
+"RmcpStarterTemplate" = "{{ crate_name | snake_case | upper_camel_case }}"
+"mcp-server-rs-template" = "{{ repository_url | split: \"/\" | last }}"
+"furbyhaxx" = "{{ repository_url | split: \"/\" | nth: 2 }}"
+
+# Configuration defaults
+[template.substitutions.config]
+
+# Server configuration defaults
+"rmcp-starter-template" = "{{ server_name }}"
+"mcp-server.log" = "{{ crate_name }}.log"
+
+# Transport defaults
+"default = \"stdio\"" = "default = \"{{ default_transport }}\""
+"port = 3000" = "port = {{ http_port }}"
+"host = \"0.0.0.0\"" = "host = \"{{ http_host }}\""
+
+# Logging defaults
+"level = \"info\"" = "level = \"{{ log_level }}\""
+
+# Binary name in source files
+"mcp-server" = "{{ binary_name }}"
+
+# Custom template conditions for advanced use cases
+[template.custom_conditions]
+
+# Condition to include HTTP transport features
+[template.custom_conditions.http_enabled]
+check = "{{ enable_http_transport }}"
+include_features = ["transport-sse-server", "transport-sse-client-reqwest"]
+exclude_features = []
+
+# Condition to include comprehensive tool examples
+[template.custom_conditions.comprehensive_tools]
+check = "{{ enable_echo_tool }} and {{ enable_calculator_tool }} and {{ enable_counter_tools }}"
+include_files = [
+    "src/service/tools.rs",
+    "src/service/resources.rs",
+    "src/service/prompts.rs"
+]
+exclude_files = []
+
+# Feature flag configuration for Cargo.toml
+[features]
+
+# Define optional features for conditional compilation
+[features.http]
+description = "Enable HTTP transport support"
+dependencies = []
+default = "{{ enable_http_transport }}"
+
+[features.file_logging]
+description = "Enable file logging support"
+dependencies = ["tracing-appender"]
+default = "{{ enable_file_logging }}"
+
+[features.examples]
+description = "Include example implementations"
+default = "{{ enable_examples }}"
+
+[features.metrics]
+description = "Enable server metrics collection"
+dependencies = []
+default = "{{ enable_metrics }}"
+
+[features.full]
+description = "Enable all features"
+dependencies = []
+default = false
+
+# Post-generation message to show to users
+[template.post_message]
+"""
+✅ Your Rust MCP server has been generated!
+
+📁 Project: {{ project_name }}
+📦 Crate: {{ crate_name }}
+🚀 Binary: {{ binary_name }}
+
+Next steps:
+1. cd {{ crate_name }}
+2. cargo build
+3. cargo run -- serve
+
+Configuration:
+- Transport: {{ default_transport }}
+- Log level: {{ log_level }}
+- HTTP enabled: {{ enable_http_transport }}
+
+Documentation:
+- README.md for usage instructions
+- CLAUDE.md for development guidelines
+- examples/ for implementation patterns
+
+Happy coding! 🦀
+"""
+
+# Template metadata for discovery
+[template.metadata]
+keywords = ["mcp", "model-context-protocol", "server", "template", "rust"]
+categories = ["template", "development-tools", "network-programming"]
+rust_edition = "2024"
+min_rust_version = "1.85.0"

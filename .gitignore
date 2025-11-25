@@ -1,0 +1,45 @@
+# Claude and Agents
+.claude/sessions/
+.claude/hook-inputs/
+.agents
+
+# Rust
+target/
+Cargo.lock  # Only for binary crates; uncomment for lib-only crates
+**/*.rs.bk
+*.pdb
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Configuration (secrets)
+.env
+!.env.example
+.env.local
+*.local.toml
+config/*.local.toml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Testing
+*.profraw
+*.profdata
+
+
+# Added by cargo
+
+/target

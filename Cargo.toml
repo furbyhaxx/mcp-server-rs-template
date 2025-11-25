@@ -1,0 +1,41 @@
+[package]
+name = "rmcp-starter-template"
+version = "0.1.0"
+edition = "2024"
+# TODO: Update with your information when using this template
+authors = ["Your Name <you@example.com>"]
+description = "A production-ready Rust MCP server starter template"
+license = "MIT OR Apache-2.0"
+# TODO: Update with your repository URL when using this template
+repository = "https://github.com/yourusername/rmcp-starter-template"
+keywords = ["mcp", "model-context-protocol", "server", "template"]
+categories = ["template", "development-tools"]
+
+[[bin]]
+name = "mcp-server"
+path = "src/main.rs"
+
+[[example]]
+name = "custom_tool"
+path = "examples/custom_tool/mod.rs"
+
+[[example]]
+name = "stateful_server"
+path = "examples/stateful_server/mod.rs"
+
+[dependencies]
+clap = { version = "4.5.53", features = ["derive"] }
+figment = { version = "0.10.19", features = ["toml", "env"] }
+rmcp = { version = "0.8.5", features = ["server", "client", "macros", "transport-io", "transport-child-process", "transport-sse-server", "transport-sse-client-reqwest"] }
+schemars = "1.1.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+thiserror = "2.0.17"
+tokio = { version = "1.48.0", features = ["full"] }
+tokio-util = { version = "0.7.17", features = ["rt"] }
+tracing = "0.1.41"
+tracing-appender = "0.2.3"
+tracing-subscriber = { version = "0.3.20", features = ["env-filter", "fmt", "json"] }
+uuid = { version = "1.11.0", features = ["v4"] }
+
+[dev-dependencies]
